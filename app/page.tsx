@@ -2,6 +2,13 @@
 
 import { useEffect, useState } from "react";
 
+import {
+  collection,
+  getDocs,
+} from "firebase/firestore";
+
+import { db } from "@/firebase/config";
+
 export default function HomePage() {
 
   const [products, setProducts] =
@@ -21,21 +28,57 @@ export default function HomePage() {
 
   useEffect(() => {
 
-    // Load Products
-    const savedProducts = JSON.parse(
-      localStorage.getItem("products") || "[]"
-    );
+    // FETCH PRODUCTS FROM FIREBASE
+    const fetchProducts =
+      async () => {
 
-    setProducts([...savedProducts].reverse());
+        try {
+
+          const querySnapshot =
+            await getDocs(
+              collection(
+                db,
+                "products"
+              )
+            );
+
+          const fetchedProducts =
+            querySnapshot.docs.map(
+              (doc) => ({
+                firestoreId: doc.id,
+                ...doc.data(),
+              })
+            );
+
+          setProducts(
+            fetchedProducts.reverse()
+          );
+
+        } catch (error) {
+
+          console.error(
+            "Error fetching products:",
+            error
+          );
+
+        }
+
+      };
+
+    fetchProducts();
 
     // Load Profile
-    const savedProfile = JSON.parse(
-      localStorage.getItem("profile") || "{}"
-    );
+    const savedProfile =
+      JSON.parse(
+        localStorage.getItem(
+          "profile"
+        ) || "{}"
+      );
 
     setProfile({
       followers:
-        savedProfile.followers || "21.5K",
+        savedProfile.followers ||
+        "21.5K",
 
       bio:
         savedProfile.bio ||
@@ -50,10 +93,12 @@ export default function HomePage() {
         "youtube.com/@themillennialsoul_s",
 
       profileImage:
-        savedProfile.profileImage || "",
+        savedProfile.profileImage ||
+        "",
 
       bannerImage:
-        savedProfile.bannerImage || "",
+        savedProfile.bannerImage ||
+        "",
     });
 
   }, []);
@@ -63,16 +108,21 @@ export default function HomePage() {
     productId: number
   ) => {
 
-    const analytics = JSON.parse(
-      localStorage.getItem("analytics") || "{}"
-    );
+    const analytics =
+      JSON.parse(
+        localStorage.getItem(
+          "analytics"
+        ) || "{}"
+      );
 
     analytics[productId] =
       (analytics[productId] || 0) + 1;
 
     localStorage.setItem(
       "analytics",
-      JSON.stringify(analytics)
+      JSON.stringify(
+        analytics
+      )
     );
 
   };
@@ -162,6 +212,7 @@ export default function HomePage() {
         </div>
 
       </section>
+
       {/* Banner */}
       <section className="px-5 mt-8">
 
@@ -176,7 +227,7 @@ export default function HomePage() {
 
       </section>
 
-      {/* Category Highlights */}
+      {/* Categories */}
       <section className="flex gap-4 overflow-x-auto px-5 mt-8 pb-2">
 
         {[
@@ -190,15 +241,17 @@ export default function HomePage() {
           <button
             key={item}
             onClick={() =>
-              setSelectedCategory(item)
+              setSelectedCategory(
+                item
+              )
             }
             className="flex flex-col items-center min-w-[72px]"
           >
 
-            {/* Circle */}
             <div
               className={`w-20 h-20 rounded-full flex items-center justify-center text-sm font-medium transition-all ${
-                selectedCategory === item
+                selectedCategory ===
+                item
                   ? "bg-[#d98f9f] text-white"
                   : "bg-white text-[#5e4b4b]"
               } shadow-sm`}
@@ -208,7 +261,6 @@ export default function HomePage() {
 
             </div>
 
-            {/* Label */}
             <p className="text-xs text-[#6f5b5b] mt-2">
               {item}
             </p>
@@ -219,7 +271,6 @@ export default function HomePage() {
 
       </section>
 
-      
       {/* Products */}
       <section className="mt-10 px-5">
 
@@ -234,7 +285,8 @@ export default function HomePage() {
             .filter((product) => {
 
               if (
-                selectedCategory === "All"
+                selectedCategory ===
+                "All"
               ) {
                 return true;
               }
@@ -245,7 +297,7 @@ export default function HomePage() {
               );
 
             })
-            .map((product) => (
+            .map((product: any) => (
 
               <div
                 key={product.id}

@@ -2,94 +2,146 @@
 
 import { useState } from "react";
 
+import {
+  collection,
+  addDoc,
+} from "firebase/firestore";
+
+import { db } from "@/firebase/config";
+
 export default function AddProductPage() {
-  const [productName, setProductName] = useState("");
-  const [brand, setBrand] = useState("");
-  const [affiliateLink, setAffiliateLink] = useState("");
-  const [category, setCategory] = useState("Fashion");
-  const [selectedImage, setSelectedImage] = useState<File | null>(null);
-  const [loading, setLoading] = useState(false);
+
+  const [productName, setProductName] =
+    useState("");
+
+  const [brand, setBrand] =
+    useState("");
+
+  const [affiliateLink, setAffiliateLink] =
+    useState("");
+
+  const [category, setCategory] =
+    useState("Fashion");
+
+  const [selectedImage, setSelectedImage] =
+    useState<File | null>(null);
+
+  const [loading, setLoading] =
+    useState(false);
 
   const handleImageChange = (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
-    if (e.target.files && e.target.files[0]) {
-      setSelectedImage(e.target.files[0]);
+
+    if (
+      e.target.files &&
+      e.target.files[0]
+    ) {
+
+      setSelectedImage(
+        e.target.files[0]
+      );
+
     }
+
   };
 
-  const handleAddProduct = async () => {
-    if (
-      !productName ||
-      !brand ||
-      !affiliateLink ||
-      !selectedImage
-    ) {
-      alert("Please fill all fields");
-      return;
-    }
+  const handleAddProduct =
+    async () => {
 
-    try {
-      setLoading(true);
+      if (
+        !productName ||
+        !brand ||
+        !affiliateLink ||
+        !selectedImage
+      ) {
 
-      // Upload image to Cloudinary
-      const formData = new FormData();
-
-      formData.append("file", selectedImage);
-      formData.append(
-        "upload_preset",
-        "snehal_uploads"
-      );
-
-      const cloudinaryResponse = await fetch(
-        "https://api.cloudinary.com/v1_1/drapihrhf/image/upload",
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
-
-      const cloudinaryData =
-        await cloudinaryResponse.json();
-
-      console.log("Uploaded Image:", cloudinaryData);
-
-      // Save product locally for now
-      const newProduct = {
-  id: Date.now(),
-  name: productName,
-  brand,
-  image: cloudinaryData.secure_url,
-  link: affiliateLink,
-  category,
-};
-
-      const existingProducts =
-        JSON.parse(
-          localStorage.getItem("products") || "[]"
+        alert(
+          "Please fill all fields"
         );
 
-      existingProducts.push(newProduct);
+        return;
 
-      localStorage.setItem(
-        "products",
-        JSON.stringify(existingProducts)
-      );
+      }
 
-      alert("Product Added Successfully ✨");
+      try {
 
-      setProductName("");
-      setBrand("");
-      setAffiliateLink("");
-      setSelectedImage(null);
+        setLoading(true);
 
-    } catch (error) {
-      console.error(error);
-      alert("Something went wrong");
-    } finally {
-      setLoading(false);
-    }
-  };
+        // Upload image to Cloudinary
+        const formData =
+          new FormData();
+
+        formData.append(
+          "file",
+          selectedImage
+        );
+
+        formData.append(
+          "upload_preset",
+          "snehal_uploads"
+        );
+
+        const cloudinaryResponse =
+          await fetch(
+            "https://api.cloudinary.com/v1_1/drapihrhf/image/upload",
+            {
+              method: "POST",
+              body: formData,
+            }
+          );
+
+        const cloudinaryData =
+          await cloudinaryResponse.json();
+
+        // Create Product Object
+        const newProduct = {
+          id: Date.now(),
+          name: productName,
+          brand,
+          image:
+            cloudinaryData.secure_url,
+          link: affiliateLink,
+          category,
+          createdAt:
+            new Date(),
+        };
+
+        // SAVE TO FIREBASE
+        await addDoc(
+          collection(
+            db,
+            "products"
+          ),
+          newProduct
+        );
+
+        alert(
+          "Product Added Successfully ✨"
+        );
+
+        // Reset Fields
+        setProductName("");
+        setBrand("");
+        setAffiliateLink("");
+        setCategory("Fashion");
+        setSelectedImage(null);
+
+      } catch (error) {
+
+        console.error(error);
+
+        alert(
+          "Something went wrong"
+        );
+
+      } finally {
+
+        setLoading(false);
+
+      }
+
+    };
 
   return (
     <main className="min-h-screen bg-[#fcf7f4] p-5">
@@ -122,7 +174,9 @@ export default function AddProductPage() {
             placeholder="Floral Maxi Dress"
             value={productName}
             onChange={(e) =>
-              setProductName(e.target.value)
+              setProductName(
+                e.target.value
+              )
             }
             className="w-full mt-2 border border-[#f1dddd] rounded-2xl px-5 py-4 outline-none"
           />
@@ -141,33 +195,52 @@ export default function AddProductPage() {
             placeholder="Amazon / Myntra"
             value={brand}
             onChange={(e) =>
-              setBrand(e.target.value)
+              setBrand(
+                e.target.value
+              )
             }
             className="w-full mt-2 border border-[#f1dddd] rounded-2xl px-5 py-4 outline-none"
           />
 
         </div>
-{/* Category */}
-<div>
 
-  <label className="text-sm text-[#7b6666]">
-    Select Category
-  </label>
+        {/* Category */}
+        <div>
 
-  <select
-    value={category}
-    onChange={(e) => setCategory(e.target.value)}
-    className="w-full mt-2 border border-[#f1dddd] rounded-2xl px-5 py-4 outline-none bg-white"
-  >
+          <label className="text-sm text-[#7b6666]">
+            Select Category
+          </label>
 
-    <option>Fashion</option>
-    <option>Fitness</option>
-    <option>Beauty</option>
-    <option>Home</option>
+          <select
+            value={category}
+            onChange={(e) =>
+              setCategory(
+                e.target.value
+              )
+            }
+            className="w-full mt-2 border border-[#f1dddd] rounded-2xl px-5 py-4 outline-none bg-white"
+          >
 
-  </select>
+            <option>
+              Fashion
+            </option>
 
-</div>
+            <option>
+              Fitness
+            </option>
+
+            <option>
+              Beauty
+            </option>
+
+            <option>
+              Home
+            </option>
+
+          </select>
+
+        </div>
+
         {/* Affiliate Link */}
         <div>
 
@@ -180,7 +253,9 @@ export default function AddProductPage() {
             placeholder="Paste affiliate link"
             value={affiliateLink}
             onChange={(e) =>
-              setAffiliateLink(e.target.value)
+              setAffiliateLink(
+                e.target.value
+              )
             }
             className="w-full mt-2 border border-[#f1dddd] rounded-2xl px-5 py-4 outline-none"
           />
@@ -197,15 +272,19 @@ export default function AddProductPage() {
           <input
             type="file"
             accept="image/*"
-            onChange={handleImageChange}
+            onChange={
+              handleImageChange
+            }
             className="w-full mt-2 border border-[#f1dddd] rounded-2xl px-5 py-4 outline-none bg-white"
           />
 
         </div>
 
-        {/* Submit Button */}
+        {/* Submit */}
         <button
-          onClick={handleAddProduct}
+          onClick={
+            handleAddProduct
+          }
           disabled={loading}
           className="w-full bg-[#d98f9f] text-white rounded-full py-4 mt-3 font-medium"
         >
