@@ -68,38 +68,77 @@ export default function HomePage() {
     fetchProducts();
 
     // Load Profile
-    const savedProfile =
-      JSON.parse(
-        localStorage.getItem(
-          "profile"
-        ) || "{}"
+    // FETCH PROFILE FROM FIREBASE
+const fetchProfile =
+  async () => {
+
+    try {
+
+      const {
+        doc,
+        getDoc,
+      } = await import(
+        "firebase/firestore"
       );
 
-    setProfile({
-      followers:
-        savedProfile.followers ||
-        "21.5K",
+      const docRef =
+        doc(
+          db,
+          "profile",
+          "mainProfile"
+        );
 
-      bio:
-        savedProfile.bio ||
-        "Fashion | Fitness | Lifestyle",
+      const docSnap =
+        await getDoc(
+          docRef
+        );
 
-      instagram:
-        savedProfile.instagram ||
-        "@themillennialsoul_s",
+      if (
+        docSnap.exists()
+      ) {
 
-      youtube:
-        savedProfile.youtube ||
-        "youtube.com/@themillennialsoul_s",
+        const data =
+          docSnap.data();
 
-      profileImage:
-        savedProfile.profileImage ||
-        "",
+        setProfile({
+          followers:
+            data.followers ||
+            "21.5K",
 
-      bannerImage:
-        savedProfile.bannerImage ||
-        "",
-    });
+          bio:
+            data.bio ||
+            "Fashion | Fitness | Lifestyle",
+
+          instagram:
+            data.instagram ||
+            "@themillennialsoul_s",
+
+          youtube:
+            data.youtube ||
+            "youtube.com/@themillennialsoul_s",
+
+          profileImage:
+            data.profileImage ||
+            "",
+
+          bannerImage:
+            data.bannerImage ||
+            "",
+        });
+
+      }
+
+    } catch (error) {
+
+      console.error(
+        error
+      );
+
+    }
+
+  };
+
+fetchProfile();
 
   }, []);
 
