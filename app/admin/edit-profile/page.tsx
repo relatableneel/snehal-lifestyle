@@ -1,21 +1,37 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useState,
+} from "react";
+
+import {
+  doc,
+  setDoc,
+  getDoc,
+} from "firebase/firestore";
+
+import { db } from "@/firebase/config";
 
 export default function EditProfilePage() {
 
   const [followers, setFollowers] =
     useState("21.5K");
 
-  const [bio, setBio] = useState(
-    "Fashion | Fitness | Lifestyle"
-  );
+  const [bio, setBio] =
+    useState(
+      "Fashion | Fitness | Lifestyle"
+    );
 
   const [instagram, setInstagram] =
-    useState("@themillennialsoul_s");
+    useState(
+      "@themillennialsoul_s"
+    );
 
   const [youtube, setYoutube] =
-    useState("youtube.com/@themillennialsoul_s");
+    useState(
+      "youtube.com/@themillennialsoul_s"
+    );
 
   const [profileImage, setProfileImage] =
     useState("");
@@ -23,90 +39,157 @@ export default function EditProfilePage() {
   const [bannerImage, setBannerImage] =
     useState("");
 
+  // LOAD PROFILE
   useEffect(() => {
 
-    const savedProfile = JSON.parse(
-      localStorage.getItem("profile") || "{}"
-    );
+    const fetchProfile =
+      async () => {
 
-    if (savedProfile.followers) {
-      setFollowers(savedProfile.followers);
-    }
+        try {
 
-    if (savedProfile.bio) {
-      setBio(savedProfile.bio);
-    }
+          const docRef =
+            doc(
+              db,
+              "profile",
+              "mainProfile"
+            );
 
-    if (savedProfile.instagram) {
-      setInstagram(savedProfile.instagram);
-    }
+          const docSnap =
+            await getDoc(
+              docRef
+            );
 
-    if (savedProfile.youtube) {
-      setYoutube(savedProfile.youtube);
-    }
+          if (
+            docSnap.exists()
+          ) {
 
-    if (savedProfile.profileImage) {
-      setProfileImage(
-        savedProfile.profileImage
-      );
-    }
+            const data =
+              docSnap.data();
 
-    if (savedProfile.bannerImage) {
-      setBannerImage(
-        savedProfile.bannerImage
-      );
-    }
+            setFollowers(
+              data.followers ||
+                "21.5K"
+            );
+
+            setBio(
+              data.bio ||
+                ""
+            );
+
+            setInstagram(
+              data.instagram ||
+                ""
+            );
+
+            setYoutube(
+              data.youtube ||
+                ""
+            );
+
+            setProfileImage(
+              data.profileImage ||
+                ""
+            );
+
+            setBannerImage(
+              data.bannerImage ||
+                ""
+            );
+
+          }
+
+        } catch (error) {
+
+          console.error(
+            error
+          );
+
+        }
+
+      };
+
+    fetchProfile();
 
   }, []);
 
   // IMAGE UPLOAD
-  const uploadImage = async (
-    file: File
-  ) => {
+  const uploadImage =
+    async (
+      file: File
+    ) => {
 
-    const formData = new FormData();
+      const formData =
+        new FormData();
 
-    formData.append("file", file);
+      formData.append(
+        "file",
+        file
+      );
 
-    formData.append(
-      "upload_preset",
-      "snehal_uploads"
-    );
+      formData.append(
+        "upload_preset",
+        "snehal_uploads"
+      );
 
-    const response = await fetch(
-      "https://api.cloudinary.com/v1_1/drapihrhf/image/upload",
-      {
-        method: "POST",
-        body: formData,
-      }
-    );
+      const response =
+        await fetch(
+          "https://api.cloudinary.com/v1_1/drapihrhf/image/upload",
+          {
+            method:
+              "POST",
+            body: formData,
+          }
+        );
 
-    const data = await response.json();
+      const data =
+        await response.json();
 
-    return data.secure_url;
+      return data.secure_url;
 
-  };
-
-  // SAVE PROFILE
-  const handleSave = () => {
-
-    const profileData = {
-      followers,
-      bio,
-      instagram,
-      youtube,
-      profileImage,
-      bannerImage,
     };
 
-    localStorage.setItem(
-      "profile",
-      JSON.stringify(profileData)
-    );
+  // SAVE PROFILE
+  const handleSave =
+    async () => {
 
-    alert("Profile Updated ✨");
+      try {
 
-  };
+        const profileData =
+          {
+            followers,
+            bio,
+            instagram,
+            youtube,
+            profileImage,
+            bannerImage,
+          };
+
+        await setDoc(
+          doc(
+            db,
+            "profile",
+            "mainProfile"
+          ),
+          profileData
+        );
+
+        alert(
+          "Profile Updated ✨"
+        );
+
+      } catch (error) {
+
+        console.error(
+          error
+        );
+
+        alert(
+          "Failed to update profile"
+        );
+
+      }
+
+    };
 
   return (
     <main className="min-h-screen bg-[#fcf7f4] p-5">
@@ -138,7 +221,9 @@ export default function EditProfilePage() {
             type="text"
             value={followers}
             onChange={(e) =>
-              setFollowers(e.target.value)
+              setFollowers(
+                e.target.value
+              )
             }
             className="w-full mt-2 border border-[#f1dddd] rounded-2xl px-5 py-4 outline-none"
           />
@@ -155,7 +240,9 @@ export default function EditProfilePage() {
           <textarea
             value={bio}
             onChange={(e) =>
-              setBio(e.target.value)
+              setBio(
+                e.target.value
+              )
             }
             className="w-full mt-2 border border-[#f1dddd] rounded-2xl px-5 py-4 outline-none min-h-[120px]"
           />
@@ -173,7 +260,9 @@ export default function EditProfilePage() {
             type="text"
             value={instagram}
             onChange={(e) =>
-              setInstagram(e.target.value)
+              setInstagram(
+                e.target.value
+              )
             }
             className="w-full mt-2 border border-[#f1dddd] rounded-2xl px-5 py-4 outline-none"
           />
@@ -191,7 +280,9 @@ export default function EditProfilePage() {
             type="text"
             value={youtube}
             onChange={(e) =>
-              setYoutube(e.target.value)
+              setYoutube(
+                e.target.value
+              )
             }
             className="w-full mt-2 border border-[#f1dddd] rounded-2xl px-5 py-4 outline-none"
           />
@@ -208,19 +299,27 @@ export default function EditProfilePage() {
           <input
             type="file"
             accept="image/*"
-            onChange={async (e) => {
+            onChange={
+              async (e) => {
 
-              const file =
-                e.target.files?.[0];
+                const file =
+                  e.target
+                    .files?.[0];
 
-              if (!file) return;
+                if (!file)
+                  return;
 
-              const uploadedUrl =
-                await uploadImage(file);
+                const uploadedUrl =
+                  await uploadImage(
+                    file
+                  );
 
-              setProfileImage(uploadedUrl);
+                setProfileImage(
+                  uploadedUrl
+                );
 
-            }}
+              }
+            }
             className="w-full mt-2"
           />
 
@@ -236,19 +335,27 @@ export default function EditProfilePage() {
           <input
             type="file"
             accept="image/*"
-            onChange={async (e) => {
+            onChange={
+              async (e) => {
 
-              const file =
-                e.target.files?.[0];
+                const file =
+                  e.target
+                    .files?.[0];
 
-              if (!file) return;
+                if (!file)
+                  return;
 
-              const uploadedUrl =
-                await uploadImage(file);
+                const uploadedUrl =
+                  await uploadImage(
+                    file
+                  );
 
-              setBannerImage(uploadedUrl);
+                setBannerImage(
+                  uploadedUrl
+                );
 
-            }}
+              }
+            }
             className="w-full mt-2"
           />
 
@@ -256,7 +363,9 @@ export default function EditProfilePage() {
 
         {/* Save Button */}
         <button
-          onClick={handleSave}
+          onClick={
+            handleSave
+          }
           className="w-full bg-[#d98f9f] text-white rounded-full py-4 mt-3 font-medium"
         >
           Save Profile ✨
